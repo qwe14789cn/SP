@@ -1,5 +1,5 @@
 %--------------------------------------------------------------------------
-%   [T_axis,F_axis] = ifm(sig,fs,window_len)
+%   [F_axis,T_axis] = ifm(sig,fs,window_len)
 %--------------------------------------------------------------------------
 %   功能：
 %   瞬时测频
@@ -7,15 +7,16 @@
 %   输入:
 %           sig         输入信号
 %           fs          采样速率
-%           window_len  平滑窗长
+%           window_len  平滑窗长(默认为1)
 %   输出：
-%           T_axis      时间轴
 %           F_axis      测频轴
+%           T_axis      时间轴
 %--------------------------------------------------------------------------
 %   例子:
 %   ifm(sig,fs,window_len)
 %--------------------------------------------------------------------------
-function [T_axis,F_axis] = ifm(sig,fs,window_len)
+function [F_axis,T_axis] = ifm(sig,fs,window_len)
+sig = sig(:);
 if nargin <= 2
 	window_len = 1;
 end

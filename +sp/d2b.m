@@ -21,7 +21,7 @@
 function dataout = d2b(datain,N_bit)
 [X,Y,Z] = size(datain);
 datain(datain < 0) = datain(datain < 0)+2^N_bit;
-h = dec2bin(datain);
+h = dec2bin(datain,N_bit);
 for index = 1:X*Y*Z
     temp(index)= string(h(index,:));
 end

@@ -18,22 +18,16 @@
 %   spec(sig,fs,nfft,select)        Êä³öÖ¸¶¨µãÊıÏàÎ»Öµ
 %--------------------------------------------------------------------------
 function spec(sig,fs,Nfft,select)
-sig = double(sig(:));
+sig = double(sig);
 
 if nargin == 1
-    fs = [];                                                                %¹éÒ»»¯ÆµÂÊ
-    N2 = nextpow2(length(sig));
-    Nfft = 2^N2;
+    fs = 1;                                                                 %¹éÒ»»¯ÆµÂÊ
+    Nfft = 2^nextpow2(length(sig));
 elseif nargin == 2
-    N2 = nextpow2(length(sig));
-    Nfft = 2^N2;
+    Nfft = 2^nextpow2(length(sig));
 end
 if isempty(Nfft)
     Nfft = 2^nextpow2(length(sig));
-end
-
-if isempty(fs)
-    fs = 1;
 end
 
 %   µ¥Î»×ª»»
@@ -48,62 +42,60 @@ end
 disp([' length -> ' num2str(numel(sig))])
 disp([' NFFT   -> ' num2str(Nfft)]);
 disp('--------------------')
+
 %--------------------------------------------------------------------------
 %   Èç¹ûÊÇÊµĞÅºÅ
 %--------------------------------------------------------------------------
 if isreal(sig)
-    f = linspace(0,value/2-value/Nfft,Nfft/2);
-    A = fft(sig,Nfft);
-    A = A(1:Nfft/2);
+    f = value/Nfft*(0:Nfft/2);
+    A = fft(sig,Nfft)./numel(sig);
+    A = A(1:Nfft/2+1);
+    A(2:end-1) = A(2:end-1).*sqrt(2);                                               %µ¥±ßÆ× ¹¦ÂÊx2
     %----------------------------------------------------------------------
-    subplot(3,3,[1 2]);plot(f,mag2db(abs(A)));
+    subplot(3,3,[1 2]);plot(f,mag2db(abs(A)));xlim([0 value/2]);grid on
     if nargin == 1
-        xlabel('¹éÒ»»¯ÆµÂÊ');ylabel('·ù¶È dB');grid on
-        title('ÊµĞÅºÅ·ùÆµÏìÓ¦')
+        xlabel('¹éÒ»»¯ÆµÂÊ');ylabel('·ù¶È dB');title('ÊµĞÅºÅ·ùÆµÏìÓ¦')
     else
-        xlabel(['ÆµÂÊ' unit]);ylabel('·ù¶È dB');grid on
+        xlabel(['ÆµÂÊ' unit]);ylabel('·ù¶È dB');
         title(['²ÉÑùËÙÂÊ' num2str(value) ' ' unit 'ÊµĞÅºÅ·ùÆµÏìÓ¦'])
     end
     %----------------------------------------------------------------------
-    subplot(3,3,[4 5]);plot(f,rad2deg(angle(A)));
+    subplot(3,3,[4 5]);plot(f,rad2deg(angle(A)));xlim([0 value/2]);grid on
     if nargin == 1
-        xlabel('¹éÒ»»¯ÆµÂÊ');ylabel('·ù¶È dB');grid on
-        title('ÊµĞÅºÅÏàÆµÏìÓ¦')
+        xlabel('¹éÒ»»¯ÆµÂÊ');ylabel('·ù¶È dB');title('ÊµĞÅºÅÏàÆµÏìÓ¦')
     else
-        xlabel(['ÆµÂÊ' unit]);ylabel('·ù¶È dB');grid on
+        xlabel(['ÆµÂÊ' unit]);ylabel('·ù¶È dB');
         title(['²ÉÑùËÙÂÊ' num2str(value) ' ' unit 'ÊµĞÅºÅÏàÆµÏìÓ¦'])
     end
     %----------------------------------------------------------------------
-
-
     subplot(3,3,[3 6]);
     plot3(1:length(A),real(A),imag(A));grid on
     xlabel('µãÊı');ylabel('Êµ²¿');zlabel('Ğé²¿')
     axis([0 length(A) -max(abs(A(:))) max(abs(A(:))) -max(abs(A(:))) max(abs(A(:)))])
     %----------------------------------------------------------------------
     if nargin <=3                                                           %Èç¹û²»ÊäÈë ×Ô¶¯Ñ°ÕÒ×î´óÖµ
-        select = find(A==max(A(:)));
+        [~,select] = max(abs(A));
         ang = rad2deg(angle(A(select)));
-        title(['Æµµã ' num2str(f(select)) unit ' ÏàÎ»Îª ' num2str(ang) ' ¡ã']);
+        title(['ÆµÂÊ:' num2str(f(select)) unit ' µãÊı:' num2str(select) ' ÏàÎ»Îª ' num2str(ang) ' ¡ã']);
     end
     if nargin == 4                                                          %Èç¹û²»ÊäÈë ×Ô¶¯Ñ°ÕÒ×î´óÖµ
         ang = rad2deg(angle(A(select)));
         title(['µã ' num2str(select) ' ÏàÎ»Îª ' num2str(ang) ' ¡ã']);
     end
+
 %--------------------------------------------------------------------------
 %   Èç¹ûÊÇ¸´ĞÅºÅ
 %--------------------------------------------------------------------------
 else                                                                        %¸´ĞÅºÅ·ÖÎö£¬µ¥±ß¹¦ÂÊÆ×
-    f = linspace(0,value-value/Nfft,Nfft);
-    A = fft(sig,Nfft);
+    f = value/Nfft*(0:Nfft-1)-value/2;
+    A = fftshift(fft(sig,Nfft)./numel(sig));
     %----------------------------------------------------------------------
-    subplot(3,3,[1 2]);plot(f,mag2db(abs(A)));
+    subplot(3,3,[1 2]);plot(f,mag2db(abs(A)));xlim([-value/2 value/2]);grid on
 
     if nargin == 1
-        xlabel('¹éÒ»»¯ÆµÂÊ');ylabel('·ù¶È dB');grid on
-        title('¸´ĞÅºÅ·ùÆµÏìÓ¦')
+        xlabel('¹éÒ»»¯ÆµÂÊ');ylabel('·ù¶È dB');title('¸´ĞÅºÅ·ùÆµÏìÓ¦')
     else
-        xlabel(['ÆµÂÊ' unit]);ylabel('·ù¶È dB');grid on
+        xlabel(['ÆµÂÊ' unit]);ylabel('·ù¶È dB');
         title(['²ÉÑùËÙÂÊ' num2str(value) ' ' unit '¸´ĞÅºÅ·ùÆµÏìÓ¦'])
     end
     %----------------------------------------------------------------------
@@ -121,9 +113,9 @@ else                                                                        %¸´Ğ
     axis([0 length(A) -max(abs(A(:))) max(abs(A(:))) -max(abs(A(:))) max(abs(A(:)))])
     %----------------------------------------------------------------------
     if nargin <=3                                                           %Èç¹û²»ÊäÈë ×Ô¶¯Ñ°ÕÒ×î´óÖµ
-        select = find(A==max(A(:)));
+        [~,select] = max(abs(A));
         ang = rad2deg(angle(A(select)));
-        title(['Æµµã ' num2str(f(select)) unit ' ÏàÎ»Îª ' num2str(ang) ' ¡ã']);
+        title(['ÆµÂÊ:' num2str(f(select)) unit ' µãÊı:' num2str(select) ' ÏàÎ»Îª ' num2str(ang) ' ¡ã']);
     end
 
     if nargin == 4
@@ -131,14 +123,19 @@ else                                                                        %¸´Ğ
         title(['µã ' num2str(select) ' ÏàÎ»Îª ' num2str(ang) ' ¡ã']);
     end
 end
+
 if nargin <= 1
-    subplot(337);pspectrum(sig)
-    subplot(338);pspectrum(sig,'spectrogram');
-    subplot(339);pspectrum(sig,'persistence');
+    for idx = 1:size(sig,2)
+        subplot(337);pspectrum(sig(:,idx));hold on
+    end
+        subplot(338);pspectrum(sig(:,1),'spectrogram');
+        subplot(339);pspectrum(sig(:,1),'persistence');
 else
-    subplot(337);pspectrum(sig,fs)
-    subplot(338);pspectrum(sig,fs,'spectrogram');
-    subplot(339);pspectrum(sig,fs,'persistence');
+    for idx = 1:size(sig,2)
+        subplot(337);pspectrum(sig(:,1),fs)
+    end
+    subplot(338);pspectrum(sig(:,1),fs,'spectrogram');
+    subplot(339);pspectrum(sig(:,1),fs,'persistence');
 end
 
 set(gcf,'outerposition',get(0,'screensize'));

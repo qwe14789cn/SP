@@ -33,3 +33,4 @@ elseif upper(model) == "3D"
 end
 
 hold off;grid on;
+axis equal

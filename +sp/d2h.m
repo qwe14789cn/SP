@@ -21,7 +21,7 @@
 function dataout = d2h(datain,N_bit)
 [X,Y,Z] = size(datain);
 datain(datain<0) = datain(datain<0)+2^N_bit;
-h = dec2hex(datain);
+h = dec2hex(datain,N_bit);
 temp = string([]);
 for index = 1:X*Y*Z
     temp(index)= string(h(index,:));

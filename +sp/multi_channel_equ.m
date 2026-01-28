@@ -11,6 +11,7 @@
 %   输入：
 %           ref_sig         参考通道，列向量放置
 %           channel         待校准通道，列向量放置
+%           filter_N        滤波器长度
 %   输出：  
 %           equ_filter      复数滤波器系数
 %           equ_filter_r2r  实→实系数

@@ -1,56 +1,39 @@
+function capon_doa_est(array_sig,array_pos,fc)
 %--------------------------------------------------------------------------
-%   [peak_angle,SPA_capon_dB,angle_list] = capon_doa_est(sig)
+%   矢量来向+相位角度
 %--------------------------------------------------------------------------
-%   功能：
-%   一维线阵超分辨Capon测角算法
+phi_theta_Deg2vector = @(phiDeg,thetaDeg)([sind(thetaDeg)*cosd(phiDeg),sind(thetaDeg)*sind(phiDeg),cosd(thetaDeg)]');
+ArraySigPhase = @(elePos,ePos,fc)(exp(-1j.*2*pi*(fc./3e8)*(elePos*ePos)).');
+
 %--------------------------------------------------------------------------
-%   输入:
-%           sig                     阵列信号
-%           N_peaks                 选取多少个峰值
-%   输出:
-%           peak_angle              测量角度
-%           SPA_capon_dB            capon超分辨估计功率谱(dB)
-%           angle_list              角度轴
-%--------------------------------------------------------------------------
-%   例子:
-%   array_doa_est(sig)                %一维线阵直接出图
-%   array_doa_est(sig,3)              %一维线阵直接出图
-%   peak_angle = array_doa_est(sig) %信号来向角
-%--------------------------------------------------------------------------
-function [peak_angle,SPA_capon_dB,angle_list] = capon_doa_est(sig,N_peaks)
-N = size(sig,2);
-dd = (0:N-1)';
-angle_list = -90:0.01:90;
-A = exp(1j.*pi.*dd.*sind(angle_list));                                      %构建导向矢量
-Rxx=sig'*sig;                                                               % 得到信号的协方差矩阵
-Rxx_inv = Rxx^-1;
-SP_capon = zeros(size(angle_list));
-%--------------------------------------------------------------------------
-%   循环搜索
-%--------------------------------------------------------------------------
-for idx = 1:length(angle_list)
-    a = A(:,idx);
-    SP_capon(idx) = 1 ./ (a'*Rxx_inv*a);
+Rxx=array_sig'*array_sig;                                                   %构造协方差矩阵
+Rxx_inv = Rxx^-1;                                                           %求逆
+
+%   角度扫描范围
+phi_deg_axis = -90:0.1:90;
+theta_deg_aixs = 0:0.1:90;
+
+for phi_step = 1:length(phi_deg_axis)
+    for theta_step = 1:length(theta_deg_aixs)
+        checkVector = phi_theta_Deg2vector(phi_deg_axis(phi_step),theta_deg_aixs(theta_step));%信号来向矢量
+        a = ArraySigPhase(array_pos,checkVector,fc)';                       %导向矢量计算
+        SP_capon(phi_step,theta_step) = 1 ./ (a'*Rxx_inv*a);
+    end
 end
+
 %   绘制功率谱
 SP_capon_abs=abs(SP_capon);
 SPA_capon_dB=mag2db(SP_capon_abs/max(SP_capon_abs(:)));
+[x_index,y_index] = find(SPA_capon_dB == max(SPA_capon_dB(:)));
 
-%   搜索最大值
-if nargin <= 1 
-    [~,adx] = findpeaks(SPA_capon_dB,"MinPeakHeight",-30);
-    peak_angle = angle_list(adx);
-else
-    [~,adx] = findpeaks(SPA_capon_dB,"NPeaks",N_peaks,'SortStr','descend');
-    peak_angle = angle_list(adx);
+if nargout == 0
+    subplot(121)
+    plot3(array_pos(:,1),array_pos(:,2),array_pos(:,3),'o');grid on
+    title('阵列布局');
+    xlabel('X');ylabel('Y');zlabel('Z')
+    subplot(122)
+    mesh(theta_deg_aixs,phi_deg_axis,SPA_capon_dB);
+    xlabel('X:theta');ylabel('X:phi')
+    title(['最大值: phiDeg = ' num2str(phi_deg_axis(x_index)) '° thetaDeg = ' num2str(theta_deg_aixs(y_index)) '°'])
 end
-
-%   如果没有输出，则可视化
-if nargout <= 0 
-    plot(angle_list,SPA_capon_dB,'LineWidth',2);grid on
-    hold on
-    plot(angle_list(adx),SPA_capon_dB(adx),'ro','MarkerSize',10)
-    hold off
-    title(num2str(peak_angle))
-	xlabel('角度/°');ylabel('功率谱/dB')
 end

@@ -18,6 +18,8 @@ PRF = 1/prt;
 vmax = PRF*lambda/2;
 res_v = vmax/N;
 disp(['速度最小分辨单元:' num2str(res_v) ' m/s'])
+disp(['速度尺度范围:' num2str(-vmax) ' m/s ~ ' num2str(vmax) ' m/s'])
+disp(['            ' num2str(-vmax*3.6) ' km/h ~ ' num2str(vmax*3.6) ' km/h'])
 if rem(N,2) == 0
     v_axis = (0:N-1)*res_v - vmax/2;
 else

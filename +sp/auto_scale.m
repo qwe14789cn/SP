@@ -7,31 +7,22 @@
 %   输入:
 %           sig                 需要被量化的信号信号                 
 %           AD_len              ADC位宽
-%           dBFS                信号的dBFS 默认是0
+%           dBFS                幅度相对于数字系统所能表示的最大电平的比值
+%                               0   dBFS 对应数字系统的最大可表示电平(默认)
+%                               -6  dBFS 表示信号幅度为最大电平的50%
+%                               -20 dBFS 表示信号幅度为最大电平的10% 
 %   输出:
-%           output              int型输出信号，并按照位宽量化
-%           output_ideal        理想信号
-%--------------------------------------------------------------------------
-%   例子:
-%   sig = [-10 -5 -3 -1 1 2 3 4 8];
-%   [output] = auto_scale(sig,10)
-%   output =
-%     -511  -256  -153   -51    51   102   153   204   409
-%   [output,output_ideal] = auto_scale(sig,10,0)
-%   output =
-%     -511  -256  -153   -51    51   102   153   204   409
-%   output_ideal =
-%  -511.0000 -255.5000 -153.3000  -51.1000   51.1000  102.2000  153.3000  204.4000  408.8000
-% [output,output_ideal] = sp.auto_scale(sig,10,-6)
-% output =
-%   -256  -128   -77   -26    26    51    77   102   205
-% output_ideal =
-%  -256.1067 -128.0533  -76.8320  -25.6107   25.6107   51.2213   76.8320  102.4427  204.8853
+%           output              四舍五入按照位宽量化
+%           output_ideal        不做四舍五入,理想信号
 %--------------------------------------------------------------------------
 function [output,output_ideal] = auto_scale(sig,AD_len,dBFS)
 if nargin == 2
     dBFS = 0;
 end
+if(dBFS > 0)
+    error('dBFS ≤ 0')
+end
+
 A = db2mag(dBFS)*(2^(AD_len-1)-1);
 sig = sig./max(abs(sig));
 output_ideal = sig .* A;

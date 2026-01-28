@@ -29,14 +29,22 @@ lambda = 1;
 dd = 0.5;
 d = 0:dd:(N-1)*dd;                                                          %构建阵列坐标
 window = window_handle(N);
-w = exp(1j.*2*pi*d.'*sind(theta_target_d)./lambda).*window(:);              %导向矢量
+w = exp(-1j.*2*pi*d.'*sind(theta_target_d)./lambda).*window(:);              %导向矢量
 idx = 1;
 for theta_step = angle_axis
-    A = exp(1j.*2*pi*d.'*sind(theta_step)/lambda);
+    A = exp(1j.*2*pi*d.'*sind(theta_step)/lambda);                         %法线0°，左侧负，右侧正
     % L(idx) = w'*A;                                                          %近似选取上一步作为归一化中心
-    L(idx,:) = sum(conj(w).*A,1);
+    L(idx,:) = sum(w.*A,1);
     idx = idx + 1;
 end
-L = L./max(abs(L));
-L_P = abs(L).^2;
-L_dB = mag2db(abs(L));
+% L = L./max(abs(L));
+L_abs = abs(L);
+L_P = L_abs.^2;
+L_P = L_P/N;                                                                %总功率不变
+L_dB = pow2db(L_P);
+
+if nargout == 0
+    plot(angle_axis,L_dB);grid on;
+    ylabel('dBi');xlabel('角度');
+    title('总输出功率不变 天线方向图相对于全向天线0dBi的增益')
+end

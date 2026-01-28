@@ -24,8 +24,6 @@ end
 
 temp = [real(sig(:)) imag(sig(:))].';
 waveform = temp(:);
-waveform = waveform / max(abs(waveform));
-waveform = round(waveform * 32767);
 
 f = fopen(filename,'w');
 fwrite(f,waveform,'int16','b');
