@@ -1,9 +1,5 @@
 %--------------------------------------------------------------------------
-%   [equ_filter,...
-%    equ_filter_r2r,...
-%    equ_filter_r2i,...
-%    equ_filter_i2r,...
-%    equ_filter_i2i] = multi_channel_equ(ref_sig,channel,filter_L)
+%   equ_filter = multi_channel_equ(ref_sig,channel,filter_L)
 %--------------------------------------------------------------------------
 %   功能:
 %   多通道均衡校准，生成复数滤波器系数实现通道均衡
@@ -14,10 +10,6 @@
 %           filter_N        滤波器长度
 %   输出：  
 %           equ_filter      复数滤波器系数
-%           equ_filter_r2r  实→实系数
-%           equ_filter_r2i  实→虚系数
-%           equ_filter_i2r  虚→实系数
-%           equ_filter_i2i  虚→虚系数
 %--------------------------------------------------------------------------
 function [equ_filter,...
           equ_filter_r2r,...
@@ -43,10 +35,6 @@ A = matrix_ml(nfft,filter_N);                                               %生
 equ_filter = (A'*A)^-1*(A)'*fix_vector;                                     %复数均衡滤波器
 
 equ_filter = [w_ref equ_filter];
-equ_filter_r2r =  real(equ_filter);
-equ_filter_i2r = -imag(equ_filter);
-equ_filter_r2i =  imag(equ_filter);
-equ_filter_i2i =  real(equ_filter);
 end
 
 function A = matrix_ml(M,L)

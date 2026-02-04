@@ -18,17 +18,15 @@ Sig_in = Sig_in(:);
 %初始化拉格朗日插值滤波器系数
 h = lagrange_farrow_matrix(order);
 
-if rem(order,2) == 1
-    % disp('奇数阶数')
-else
-    disp('不允许输入偶数')
-    return
+if mod(order, 2) ~= 1
+    error('Lagrange Farrow 阶数必须为奇数！当前 order = %d', order);
 end
 
 delay_Point = floor(order/2);
 delta = fs_in/fs_out;                                                       %计算步进整数差
 %   必须提前算
-time_axis_out = 0:delta:numel(Sig_in) - delta;                              %提前算好整数延迟点
+N_out = round(numel(Sig_in) * fs_out / fs_in);
+time_axis_out = (0:N_out-1) * (fs_in / fs_out);
 
 
 
@@ -39,24 +37,29 @@ Fractional_Part = time_axis_out - Integer_Part;
 
 %   计算插值前后 转换表
 if nargout == 2
-    for idx = 0:max(Integer_Part)
-        index(idx+1,:) = {idx,Integer_Part(Integer_Part == idx),Fractional_Part(Integer_Part == idx)};
+    index = struct();
+    for n = 0:max(Integer_Part)
+        mask = (Integer_Part == n);
+        index(n+1).input_index = n;
+        index(n+1).output_indices = find(mask);
+        index(n+1).mu_values = Fractional_Part(mask);
     end
 end
 Sig_out = zeros(numel(time_axis_out),1);
 
 for idx = 1:numel(time_axis_out)
 
-    %   开始数据不够 补0
+    % 补前导零
     if Integer_Part(idx) < delay_Point
         sig_seg = [zeros(delay_Point - Integer_Part(idx),1);Sig_in(1:Integer_Part(idx)+delay_Point+1)];
-    %   尾巴数据补0
+    % 补尾随零
     elseif Integer_Part(idx)>= length(Sig_in) - delay_Point    
         sig_seg = [Sig_in(Integer_Part(idx)-delay_Point+1:end);zeros(Integer_Part(idx)+delay_Point+1-length(Sig_in),1)];
     else
+     % 正常取段
         sig_seg = Sig_in(Integer_Part(idx)-delay_Point+1:Integer_Part(idx)+delay_Point+1);
     end
-    F_out = h * sig_seg; %奇数
+    F_out = h * sig_seg;
     Sig_out(idx,:) = Fractional_Part(idx).^((order-1):-1:0) * F_out;
 end
 
